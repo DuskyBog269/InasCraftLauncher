@@ -308,7 +308,7 @@ export function MainScreen({ profile, settings, onOpenSettings }: Props) {
         <div style={styles.header}>
           <div style={styles.logoArea}>
             <h1 style={styles.logoText}>
-              <span style={{ color: '#5a8a3c' }}>Inas</span>
+              <span style={{ color: '#5a8a3c' }}>Bigorna</span>
               <span style={{ color: '#f0f0f0' }}>Craft</span>
             </h1>
             <p style={styles.splashText}>{splashText}</p>
@@ -383,7 +383,7 @@ export function MainScreen({ profile, settings, onOpenSettings }: Props) {
         <div style={styles.footer}>
           <ServerStatus />
           <p style={styles.footerVersion}>
-            InasCraft Launcher • MC 1.20.1 Forge
+            BigornaCraft Launcher • MC 1.20.1 Forge
           </p>
         </div>
       </div>

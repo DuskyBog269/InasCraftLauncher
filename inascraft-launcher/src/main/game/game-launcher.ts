@@ -391,10 +391,10 @@ function ensureServersDat(installDir: string): void {
       Buffer.from([0x09]),
       writeNbtString('servers'),
       Buffer.from([0x0a, 0x00, 0x00, 0x00, 0x01]),
-      // Entry 0: TAG_String ("name") = "InasCraft Server"
+      // Entry 0: TAG_String ("name") = "BigornaCraft Server"
       Buffer.from([0x08]),
       writeNbtString('name'),
-      writeNbtString('InasCraft Server'),
+      writeNbtString('BigornaCraft Server'),
       // Entry 0: TAG_String ("ip") = serverAddress
       Buffer.from([0x08]),
       writeNbtString('ip'),
@@ -408,7 +408,7 @@ function ensureServersDat(installDir: string): void {
     ]
 
     writeFileSync(serversDatPath, Buffer.concat(parts))
-    console.log('[Game] servers.dat criado com o servidor InasCraft')
+    console.log('[Game] servers.dat criado com o servidor BigornaCraft')
   } catch (e) {
     console.warn('[Game] Não foi possível criar servers.dat:', (e as Error).message)
   }

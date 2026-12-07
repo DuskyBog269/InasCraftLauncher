@@ -28,7 +28,7 @@ export function UpdateBanner({ status }: Props) {
     return (
       <div style={{ ...styles.banner, background: '#1a2d0a', borderColor: '#3d5c28' }}>
         <span>
-          ✓ InasCraft <strong>{status.info.version}</strong> baixado
+          ✓ BigornaCraft <strong>{status.info.version}</strong> baixado
         </span>
         <button className="mc-button" onClick={handleInstall} style={styles.restartBtn}>
           Reiniciar para atualizar

@@ -8,7 +8,7 @@ interface Props {
 export function TitleBar({ onOpenSettings, showSettingsButton = true }: Props) {
   return (
     <div style={styles.bar}>
-      <span style={styles.title}>InasCraft</span>
+      <span style={styles.title}>BigornaCraft</span>
 
       <div style={styles.controls}>
         {showSettingsButton && onOpenSettings && (

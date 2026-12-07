@@ -42,7 +42,7 @@ export function registerSettingsHandlers(): void {
   ipcMain.handle(IPC.SETTINGS_CHOOSE_FOLDER, async () => {
     const result = await dialog.showOpenDialog({
       properties: ['openDirectory', 'createDirectory'],
-      title: 'Escolher pasta de instalação do InasCraft'
+      title: 'Escolher pasta de instalação do BigornaCraft'
     })
     if (result.canceled || result.filePaths.length === 0) return null
     return result.filePaths[0]

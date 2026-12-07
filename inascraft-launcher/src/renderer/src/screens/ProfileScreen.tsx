@@ -57,7 +57,7 @@ export function ProfileScreen({ onProfileSaved }: Props) {
     <div className="screen-enter" style={styles.container}>
       {/* Barra de título customizada */}
       <div style={styles.titleBar}>
-        <span style={styles.titleBarText}>InasCraft</span>
+        <span style={styles.titleBarText}>BigornaCraft</span>
         <button style={styles.closeBtn} onClick={() => window.electronAPI.send('window:close' as never)}>✕</button>
       </div>
 
@@ -65,7 +65,7 @@ export function ProfileScreen({ onProfileSaved }: Props) {
         {/* Logo / título */}
         <div style={styles.logoSection}>
           <h1 style={styles.logoText}>
-            <span style={{ color: '#5a8a3c' }}>Inas</span>
+            <span style={{ color: '#5a8a3c' }}>Bigorna</span>
             <span style={{ color: '#f0f0f0' }}>Craft</span>
           </h1>
           <p style={styles.subtitle}>Bem-vindo! Escolha seu nickname para começar.</p>

@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, appendFileSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
-import { spawn, ChildProcess } from 'child_process'
+import { spawn, execSync, ChildProcess } from 'child_process'
 import type { PlayerProfile } from '../../shared/types'
 import { PACK_CONFIG, SERVER_CONFIG } from '../../shared/constants'
 
@@ -11,6 +11,9 @@ let gameLogPath = ''
 
 /** Processo do jogo */
 let gameProcess: ChildProcess | null = null
+
+/** Indica se o encerramento foi solicitado manualmente pelo usuário */
+let forceStopped = false
 
 /**
  * Iniciar o Minecraft com o perfil offline fornecido.
@@ -23,7 +26,8 @@ export async function launchGame(
   ramMb: number,
   onEvent: GameEventCallback,
   onLog: (line: string) => void,
-  autoConnect = false
+  autoConnect = false,
+  detached = false
 ): Promise<void> {
   const logsDir = join(installDir, 'launcher-logs')
   mkdirSync(logsDir, { recursive: true })
@@ -87,10 +91,21 @@ export async function launchGame(
       }
 
       // Iniciar processo
-      gameProcess = spawn(javaPath, javaArgs, {
-        cwd: installDir,
-        stdio: ['pipe', 'pipe', 'pipe']
-      })
+      forceStopped = false
+      gameProcess = spawn(
+        javaPath,
+        javaArgs,
+        detached
+          ? {
+              cwd: installDir,
+              detached: true,
+              stdio: 'ignore'
+            }
+          : {
+              cwd: installDir,
+              stdio: ['pipe', 'pipe', 'pipe']
+            }
+      )
 
       let resolved = false
 
@@ -101,30 +116,44 @@ export async function launchGame(
         }
       }
 
-      // Capturar saída
-      gameProcess.stdout?.on('data', logEvent)
-      gameProcess.stderr?.on('data', logEvent)
+      if (!detached) {
+        // Capturar saída
+        gameProcess.stdout?.on('data', logEvent)
+        gameProcess.stderr?.on('data', logEvent)
+      }
 
       // Processo iniciou
       gameProcess.on('spawn', () => {
         console.log('[Game] Minecraft iniciado')
-        onEvent('start')
-      })
-
-      // Processo terminou
-      gameProcess.on('close', (code) => {
-        console.log(`[Game] Minecraft fechou com código: ${code}`)
-        doResolve()
-        if (code === 0 || code === null) {
-          onEvent('exit')
+        if (detached) {
+          gameProcess?.unref()
+          onEvent('start')
+          doResolve()
         } else {
-          const log = getLastLogLines(200)
-          onEvent('crash', { code, log, logPath: gameLogPath })
+          onEvent('start')
         }
       })
 
+      if (!detached) {
+        // Processo terminou
+        gameProcess.on('close', (code) => {
+          console.log(`[Game] Minecraft fechou com código: ${code}`)
+          const stoppedManually = forceStopped
+          forceStopped = false
+          gameProcess = null
+          doResolve()
+          if (stoppedManually || code === 0 || code === null) {
+            onEvent('exit')
+          } else {
+            const log = getLastLogLines(200)
+            onEvent('crash', { code, log, logPath: gameLogPath })
+          }
+        })
+      }
+
       gameProcess.on('error', (err) => {
         console.error('[Game] Erro ao iniciar:', err)
+        gameProcess = null
         reject(err)
       })
 
@@ -134,13 +163,35 @@ export async function launchGame(
   })
 }
 
-/** Parar o jogo se estiver rodando */
-export function stopGame(): void {
-  if (gameProcess) {
-    console.log('[Game] Parando processo...')
-    gameProcess.kill('SIGTERM')
+/** Verificar se o processo do Minecraft está em execução */
+export function isGameRunning(): boolean {
+  return gameProcess !== null && gameProcess.exitCode === null && !gameProcess.killed
+}
+
+/** Parar o jogo à força se estiver rodando */
+export function stopGame(): boolean {
+  if (!gameProcess || gameProcess.exitCode !== null) {
     gameProcess = null
+    return false
   }
+
+  console.log('[Game] Forçando encerramento do processo...', gameProcess.pid)
+  forceStopped = true
+  const pid = gameProcess.pid
+
+  try {
+    if (process.platform === 'win32' && pid) {
+      execSync(`taskkill /PID ${pid} /T /F`, { stdio: 'ignore', timeout: 5000 })
+    } else {
+      gameProcess.kill('SIGKILL')
+    }
+  } catch {
+    try {
+      gameProcess.kill('SIGKILL')
+    } catch { /* ignorar se já encerrou */ }
+  }
+
+  return true
 }
 
 /** Construir argumentos JVM a partir do version.json */

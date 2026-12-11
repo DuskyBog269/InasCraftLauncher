@@ -1,4 +1,7 @@
 import { ipcMain, BrowserWindow } from 'electron'
+import { existsSync, readdirSync } from 'fs'
+import { join } from 'path'
+import { PACK_CONFIG } from '../../shared/constants'
 import { IPC } from '../../shared/ipc-channels'
 import { store, getInstallDir } from '../store'
 import { resolveJava } from '../installer/java-manager'
@@ -6,7 +9,60 @@ import { isMinecraftInstalled, installMinecraft, isForgeInstalled, installForge 
 import { fetchRemoteManifest, diffManifest, applyUpdate, verifyAndRepair } from '../installer/pack-updater'
 import type { ProgressEvent } from '../../shared/types'
 
+function countInstalledMods(installDir: string): number {
+  const modsDir = join(installDir, 'mods')
+  if (!existsSync(modsDir)) return 0
+  try {
+    return readdirSync(modsDir).filter((f) => f.toLowerCase().endsWith('.jar')).length
+  } catch {
+    return 0
+  }
+}
+
 export function registerInstallHandlers(mainWindow: BrowserWindow): void {
+  ipcMain.handle(IPC.PACK_GET_INFO, async () => {
+    const installDir = getInstallDir()
+    return {
+      installedVersion: (store.get('installedVersion') as string | undefined) ?? null,
+      installedModsCount: countInstalledMods(installDir),
+      minecraft: PACK_CONFIG.MINECRAFT_VERSION,
+      modloader: PACK_CONFIG.MODLOADER,
+      modloaderVersion: PACK_CONFIG.MODLOADER_VERSION
+    }
+  })
+
+  ipcMain.handle(IPC.PACK_CHECK_STATUS, async () => {
+    const installDir = getInstallDir()
+    const installedVersion = (store.get('installedVersion') as string | undefined) ?? null
+    const installedModsCount = countInstalledMods(installDir)
+
+    const manifest = await fetchRemoteManifest()
+    if (!manifest) {
+      return {
+        offline: true,
+        installedVersion,
+        installedModsCount,
+        upToDate: false,
+        addedFiles: [],
+        removedFiles: [],
+        manifest: null
+      }
+    }
+
+    const { toDownload, toDelete } = diffManifest(installDir, manifest)
+    const versionChanged = installedVersion !== manifest.version
+    const hasFileDiff = toDownload.length > 0 || toDelete.length > 0
+
+    return {
+      offline: false,
+      installedVersion,
+      installedModsCount,
+      upToDate: !versionChanged && !hasFileDiff,
+      addedFiles: toDownload.map((f) => f.path.split('/').pop() || f.path),
+      removedFiles: toDelete.map((f) => f.split('/').pop() || f),
+      manifest
+    }
+  })
   ipcMain.handle(IPC.INSTALL_START, async () => {
     const installDir = getInstallDir()
 
@@ -91,7 +147,11 @@ export function registerInstallHandlers(mainWindow: BrowserWindow): void {
     const { toDownload, toDelete } = diffManifest(installDir, manifest)
     await applyUpdate(installDir, toDownload, toDelete, sendProgress)
     store.set('installedVersion', manifest.version)
-    return { success: true }
+    return {
+      success: true,
+      installedVersion: manifest.version,
+      installedModsCount: countInstalledMods(installDir)
+    }
   })
 
   ipcMain.handle(IPC.PACK_REPAIR, async () => {

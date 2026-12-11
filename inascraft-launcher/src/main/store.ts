@@ -26,6 +26,11 @@ const schema = {
     type: 'number',
     default: getRecommendedRam()
   },
+  launchBehavior: {
+    type: 'string',
+    enum: ['minimize', 'keep', 'close'],
+    default: 'minimize'
+  },
   profile: {
     type: 'object',
     default: undefined

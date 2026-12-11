@@ -17,6 +17,13 @@ export function registerUtilHandlers(mainWindow: BrowserWindow): void {
     await shell.openPath(path)
   })
 
+  /** Abrir uma URL externa no navegador padrão */
+  ipcMain.handle(IPC.SHELL_OPEN_EXTERNAL, async (_event, url: string) => {
+    if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
+      await shell.openExternal(url)
+    }
+  })
+
   /** Obter versão do launcher */
   ipcMain.handle(IPC.APP_VERSION, async () => {
     return app.getVersion()
@@ -137,10 +144,19 @@ function pingMinecraftServer(host: string, port: number, timeout: number): Promi
 
         if (!resolved) {
           resolved = true
+          const playerList: string[] | undefined = Array.isArray(parsed?.players?.sample)
+            ? parsed.players.sample
+                .map((p: { name?: unknown }) =>
+                  typeof p?.name === 'string' ? p.name.replace(/§./g, '').trim() : ''
+                )
+                .filter((name: string) => name.length > 0)
+            : undefined
+
           resolve({
             online: true,
             players: parsed?.players?.online,
             maxPlayers: parsed?.players?.max,
+            playerList,
             motd: typeof parsed?.description === 'string'
               ? parsed.description
               : parsed?.description?.text

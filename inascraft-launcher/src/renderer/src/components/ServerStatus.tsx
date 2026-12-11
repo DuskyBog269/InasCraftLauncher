@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react'
 import { useElectron } from '../hooks/useElectron'
 import type { ServerStatus as ServerStatusType } from '../../../shared/types'
 import { SERVER_CONFIG } from '../../../shared/constants'
+import { PlayerAvatar } from './PlayerAvatar'
 
 export function ServerStatus() {
   const { invoke, IPC } = useElectron()
   const [status, setStatus] = useState<ServerStatusType | null>(null)
   const [checking, setChecking] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [showPlayersTooltip, setShowPlayersTooltip] = useState(false)
 
   const serverConfigured = SERVER_CONFIG.IP !== 'YOUR_SERVER_IP'
   const serverAddress = SERVER_CONFIG.PORT === 25565
@@ -62,6 +64,10 @@ export function ServerStatus() {
     )
   }
 
+  const hasOnlinePlayers = Boolean(status.online && (status.players ?? 0) > 0)
+  const playerList = status.playerList ?? []
+  const hiddenCount = Math.max(0, (status.players ?? 0) - playerList.length)
+
   return (
     <div style={styles.container}>
       <div
@@ -71,18 +77,54 @@ export function ServerStatus() {
           boxShadow: status.online ? '0 0 4px #5a8a3c' : undefined
         }}
       />
-      <span style={styles.label}>
+      <span
+        style={styles.label}
+        onMouseEnter={() => { if (hasOnlinePlayers) setShowPlayersTooltip(true) }}
+        onMouseLeave={() => setShowPlayersTooltip(false)}
+      >
         {status.online ? (
           <>
             <span style={{ color: 'var(--color-grass)' }}>Online</span>
             {status.players !== undefined && (
-              <span style={{ color: '#888' }}>
+              <span
+                style={{
+                  color: hasOnlinePlayers ? '#ccc' : '#888',
+                  borderBottom: hasOnlinePlayers ? '1px dotted #888' : undefined,
+                  cursor: hasOnlinePlayers ? 'default' : undefined
+                }}
+              >
                 {' '}· {status.players}/{status.maxPlayers ?? '?'} jogadores
               </span>
             )}
           </>
         ) : (
           <span style={{ color: 'var(--color-red)' }}>Offline</span>
+        )}
+
+        {/* Tooltip com jogadores online */}
+        {showPlayersTooltip && hasOnlinePlayers && (
+          <div style={styles.tooltip}>
+            <div style={styles.tooltipHeader}>
+              JOGADORES ONLINE ({status.players}/{status.maxPlayers ?? '?'})
+            </div>
+            {playerList.length > 0 ? (
+              <div style={styles.playerList}>
+                {playerList.map((name) => (
+                  <div key={name} style={styles.playerRow}>
+                    <PlayerAvatar nick={name} size={16} borderColor="#000" />
+                    <span style={styles.playerName}>{name}</span>
+                  </div>
+                ))}
+                {hiddenCount > 0 && (
+                  <span style={styles.morePlayers}>
+                    + {hiddenCount} outro{hiddenCount > 1 ? 's' : ''}...
+                  </span>
+                )}
+              </div>
+            ) : (
+              <span style={styles.morePlayers}>Lista oculta pelo servidor</span>
+            )}
+          </div>
         )}
       </span>
 
@@ -108,6 +150,7 @@ export function ServerStatus() {
 
 const styles: Record<string, React.CSSProperties> = {
   container: {
+    position: 'relative',
     display: 'flex',
     alignItems: 'center',
     gap: 6,
@@ -141,5 +184,48 @@ const styles: Record<string, React.CSSProperties> = {
     padding: '2px 6px',
     marginLeft: 4,
     fontFamily: 'inherit',
+  },
+  tooltip: {
+    position: 'absolute',
+    bottom: 'calc(100% + 8px)',
+    left: 0,
+    minWidth: 180,
+    maxWidth: 260,
+    background: 'rgba(20, 20, 20, 0.96)',
+    border: '2px solid #111',
+    boxShadow: '2px 2px 0 #555, inset 1px 1px 0 rgba(255,255,255,0.08)',
+    padding: '8px 10px',
+    zIndex: 40,
+    textShadow: 'none',
+    pointerEvents: 'none',
+  },
+  tooltipHeader: {
+    fontSize: 9,
+    color: '#888',
+    letterSpacing: 1,
+    marginBottom: 6,
+    borderBottom: '1px solid #333',
+    paddingBottom: 4,
+  },
+  playerList: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 5,
+    maxHeight: 180,
+    overflowY: 'auto',
+  },
+  playerRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 7,
+  },
+  playerName: {
+    color: 'var(--color-text)',
+    fontSize: 11,
+  },
+  morePlayers: {
+    color: '#888',
+    fontSize: 10,
+    marginTop: 2,
   },
 }

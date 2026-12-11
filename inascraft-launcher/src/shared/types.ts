@@ -9,10 +9,14 @@ export interface PlayerProfile {
   skinPath?: string // caminho absoluto para skin.png local (opcional)
 }
 
+/** Comportamento do launcher ao iniciar o jogo */
+export type LaunchBehavior = 'minimize' | 'keep' | 'close'
+
 /** Configurações do launcher salvas pelo usuário */
 export interface LauncherSettings {
   installDir: string
   ramMb: number // memória em MB alocada para o jogo
+  launchBehavior?: LaunchBehavior
   profile?: PlayerProfile
   installedVersion?: string // versão do pack atualmente instalada
   javaPath?: string // caminho para o executável java gerenciado
@@ -54,6 +58,7 @@ export interface ServerStatus {
   online: boolean
   players?: number
   maxPlayers?: number
+  playerList?: string[]
   motd?: string
 }
 

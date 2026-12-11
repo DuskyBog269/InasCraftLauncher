@@ -27,7 +27,8 @@ export const GITHUB_CONFIG = {
 /** Configuração do servidor de jogo (preencher quando disponível) */
 export const SERVER_CONFIG = {
   IP: 'governors-varmint.tun.ply.gg',
-  PORT: 25565
+  PORT: 25565,
+  DISCORD_URL: 'https://discord.gg/cTUbAbCwQb'
 }
 
 /** Validação de nickname */

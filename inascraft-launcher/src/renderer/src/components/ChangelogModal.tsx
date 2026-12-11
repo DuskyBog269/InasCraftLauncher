@@ -22,19 +22,10 @@ export function ChangelogModal({ manifest, currentVersion, addedFiles = [], remo
           <span style={{ color: '#5a8a3c' }}>📦</span>
           <h2 style={styles.title}>
             {isFirstInstall
-              ? `Instalar modpack v${manifest.version}`
-              : `Atualização disponível: v${manifest.version}`}
+              ? 'Instalar modpack'
+              : 'Atualização do modpack disponível'}
           </h2>
         </div>
-
-        {/* Versão */}
-        {!isFirstInstall && currentVersion && (
-          <p style={styles.versionLine}>
-            <span style={{ color: '#888' }}>v{currentVersion}</span>
-            {' → '}
-            <span style={{ color: 'var(--color-grass)' }}>v{manifest.version}</span>
-          </p>
-        )}
 
         {/* Changelog + Lista de Mods adicionados/removidos */}
         <div style={styles.changelogBox}>

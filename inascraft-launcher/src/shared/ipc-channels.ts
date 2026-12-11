@@ -15,6 +15,8 @@ export const IPC = {
   SETTINGS_OPEN_GAME_FOLDER: 'settings:open-game-folder',
   SETTINGS_CHOOSE_FOLDER: 'settings:choose-folder',
   SETTINGS_CHOOSE_SKIN: 'settings:choose-skin',
+  SETTINGS_GET_CLEANUP_INFO: 'settings:get-cleanup-info',
+  SETTINGS_UNINSTALL_DATA: 'settings:uninstall-data',
 
   // --- Java ---
   JAVA_CHECK: 'java:check',
@@ -27,6 +29,8 @@ export const IPC = {
   INSTALL_ERROR: 'install:error',
 
   // --- Update do pack ---
+  PACK_GET_INFO: 'pack:get-info',
+  PACK_CHECK_STATUS: 'pack:check-status',
   PACK_CHECK_UPDATE: 'pack:check-update',
   PACK_APPLY_UPDATE: 'pack:apply-update',
   PACK_UPDATE_PROGRESS: 'pack:update-progress',
@@ -34,6 +38,7 @@ export const IPC = {
 
   // --- Jogo ---
   GAME_LAUNCH: 'game:launch',
+  GAME_STOP: 'game:stop',
   GAME_EXIT: 'game:exit',
   GAME_CRASH: 'game:crash',
   GAME_LOG: 'game:log',
@@ -49,6 +54,7 @@ export const IPC = {
   // --- Utilitários ---
   CLIPBOARD_WRITE: 'clipboard:write',
   SHELL_OPEN_PATH: 'shell:open-path',
+  SHELL_OPEN_EXTERNAL: 'shell:open-external',
   APP_VERSION: 'app:version'
 } as const
 

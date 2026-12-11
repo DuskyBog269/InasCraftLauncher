@@ -48,6 +48,14 @@ export function App() {
     setScreen('main')
   }
 
+  const handleBackFromSettings = async () => {
+    try {
+      const updated = await invoke<LauncherSettings>(IPC.SETTINGS_GET)
+      setSettings(updated)
+    } catch { /* ignorar */ }
+    setScreen('main')
+  }
+
   if (screen === 'loading') {
     return (
       <div
@@ -76,7 +84,7 @@ export function App() {
       <SettingsScreen
         profile={profile!}
         settings={settings!}
-        onBack={() => setScreen('main')}
+        onBack={handleBackFromSettings}
         onSaved={handleSettingsSaved}
         onProfileUpdated={(p) => setProfile(p)}
       />
